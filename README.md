@@ -16,6 +16,11 @@ browser. No phone, no account, no cloud.
 
 ![Four displays: a clock pattern, system values, a picture and a message](docs/images/displays.png)
 
+<div align="center">
+  <img src="docs/images/real-display.gif" alt="A real display showing processor load, memory, temperatures and fan speed" width="360"><br>
+  <em>Filmed on a real 32×32 display: the values of the computer in alternating pages</em>
+</div>
+
 ## What it can do
 
 - 🕒 **Clocks of your own.** Arrange time, date and bars with the mouse, on a background you have drawn.

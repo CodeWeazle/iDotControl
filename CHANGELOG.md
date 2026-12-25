@@ -8,7 +8,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
-- **README** says at the start what iDotControl is an alternative to, and shows an example of a message from an AI assistant.
+- **README** says at the start what iDotControl is an alternative to, and shows an example of a message from an AI assistant
+  and a recording of a real display.
 
 ## 0.1.1 (2026-12-25)
 

@@ -18,7 +18,8 @@ fits() {
   "$1" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null
 }
 
-if ! fits .venv/bin/python; then
+# Without its package for virtual environments, Debian and Ubuntu leave one behind that lacks pip.
+if ! fits .venv/bin/python || ! .venv/bin/python -c 'import pip' 2>/dev/null; then
   python=
   for each in python3 python3.14 python3.13 python3.12 python3.11; do
     if fits "$each"; then
@@ -31,14 +32,16 @@ if ! fits .venv/bin/python; then
     exit 1
   fi
   echo "Setting up iDotControl, this happens only once…"
-  "$python" -m venv .venv
+  "$python" -m venv --clear .venv
 fi
 
 # After an update other libraries may be needed. The copy shows what was installed last.
 installed=.venv/installed-pyproject.toml
 if ! cmp -s pyproject.toml "$installed"; then
   echo "Installing the necessary libraries…"
-  .venv/bin/python -m pip install --quiet --disable-pip-version-check -e .
+  # Recent versions of pip show a warning about this kind of installation that means nothing here.
+  PYTHONWARNINGS='ignore:Editable installation' \
+    .venv/bin/python -m pip install --quiet --disable-pip-version-check -e .
   cp pyproject.toml "$installed"
 fi
 

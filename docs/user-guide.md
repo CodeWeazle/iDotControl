@@ -222,7 +222,7 @@ Shows values of the computer that runs iDotControl, which with `--lan` need not 
 | `LOAD` | Load average of the last minute | 0.75 per core | 1.5 per core |
 | `BAT` | Battery | 30 % or less | 15 % or less |
 | `SWAP` | Swap used | 50 % | 80 % |
-| `DOWN`, `UP` | Bytes received and sent per second, in K, M or G | – | – |
+| `DOWN`, `UP` | Bytes received and sent per second, in K, M or G, through real network adapters: those of containers, virtual machines and VPNs are left out | – | – |
 | `ON` | Running time in hours (`H`), from two days on in days (`D`) | – | – |
 
 **Not every computer has every sensor.** Missing values are listed as "not available" and left out. If a sensor fails while

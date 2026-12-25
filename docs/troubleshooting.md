@@ -21,6 +21,8 @@ Symptom, cause, remedy. Ordered by where the problem shows.
 |---|---|
 | "Port 8032 is already in use" | iDotControl is already running, probably in another terminal. Use it at the address shown, or end it there with `Ctrl+C` |
 | "iDotControl needs Python 3.11 or newer" | Install a newer Python; the script finds it by itself, even beside an older one |
+| "ensurepip is not available" on Debian or Ubuntu | Install the package that the message names, usually `sudo apt install python3-venv`, and start again |
+| "No module named pip" | Version 0.1.0 does not repair an incomplete `.venv`: delete this folder and start again |
 | The installation of the libraries fails | The first start, and some updates, need the internet. Start again; the script continues where necessary |
 | `Permission denied` for `start.sh` | The file lost its permission when it was copied: `chmod +x start.sh` |
 

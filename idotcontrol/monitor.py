@@ -41,6 +41,7 @@ HISTORY = 64
 CPU_SENSORS = ("TCXC", "TC0E", "TC0F", "TC0D", "TC0C", "Tp09", "Tp01", "Tp05", "Tp0D", "Tf04", "Te05", "TC0P")
 SINK_SENSORS = ("Th1H", "Th0H", "Th2H")
 LINUX_CPU = ("coretemp", "k10temp", "zenpower", "cpu_thermal", "acpitz")
+LINUX_NETWORK = Path("/sys/class/net")
 
 
 @dataclass(frozen=True)
@@ -196,9 +197,21 @@ def _processor() -> tuple[float, float]:
     return total - times.idle - getattr(times, "iowait", 0), total
 
 
+def _is_hardware(name: str) -> bool:
+    """Whether a network adapter is a real one, not made up by containers, virtual machines or a VPN."""
+    if LINUX_NETWORK.is_dir():
+        return (LINUX_NETWORK / name / "device").exists()
+    return name.startswith("en")  # The name of every wired, wireless and USB adapter on macOS.
+
+
 def _traffic() -> tuple[int, int] | None:
     """Bytes received and sent so far, without the connections of this computer with itself."""
-    cards = [card for name, card in psutil.net_io_counters(pernic=True).items() if not name.startswith("lo")]
+    found = {
+        name: card for name, card in psutil.net_io_counters(pernic=True).items() if not name.startswith("lo")
+    }
+    # What passes a virtual adapter is either internal or counted again by a real one. Inside a container
+    # there are only virtual ones.
+    cards = [card for name, card in found.items() if _is_hardware(name)] or list(found.values())
     return (sum(card.bytes_recv for card in cards), sum(card.bytes_sent for card in cards)) if cards else None
 
 

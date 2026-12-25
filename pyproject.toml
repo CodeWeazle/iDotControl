@@ -19,13 +19,13 @@ dev = ["ruff"]
 idotcontrol = "idotcontrol.__main__:main"
 
 [tool.setuptools]
-packages = ["idotcontrol"]
+packages = ["idotcontrol", "idotcontrol.web"]
 
 [tool.setuptools.dynamic]
 version = { attr = "idotcontrol.__version__" }
 
 [tool.setuptools.package-data]
-idotcontrol = ["web/*"]
+"idotcontrol.web" = ["*"]
 
 [tool.ruff]
 line-length = 110

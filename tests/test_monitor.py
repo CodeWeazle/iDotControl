@@ -1,7 +1,9 @@
 import struct
+import tempfile
 import threading
 import unittest
 from collections import namedtuple
+from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
@@ -121,6 +123,40 @@ class MonitorTests(unittest.TestCase):
             values = Monitor(NoSmc()).read()
         self.assertEqual((values["temperature"].text, values["fan"].text), ("64°", "2400"))
         self.assertIsNone(values["sink"])
+
+    def test_traffic_of_virtual_adapters_is_not_counted(self):
+        def traffic(folder, **adapters):
+            counters = {
+                name: SimpleNamespace(bytes_recv=down, bytes_sent=up) for name, (down, up) in adapters.items()
+            }
+            with (
+                mock.patch.object(monitor, "LINUX_NETWORK", folder),
+                mock.patch.object(monitor.psutil, "net_io_counters", lambda pernic: counters),
+            ):
+                return monitor._traffic()
+
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            for adapter in ("enp3s0", "wlan0"):
+                (folder / adapter / "device").mkdir(parents=True)
+            for adapter in ("lo", "docker0", "veth1"):
+                (folder / adapter).mkdir()
+            virtual = {"lo": (500, 500), "docker0": (70, 80), "veth1": (80, 70)}
+            with self.subTest("Linux"):
+                self.assertEqual(traffic(folder, enp3s0=(1, 2), wlan0=(10, 20), **virtual), (11, 22))
+            with self.subTest("inside a container"):
+                self.assertEqual(traffic(folder, **virtual), (150, 150))
+            with self.subTest("macOS"):
+                adapters = {
+                    "lo0": (500, 500),
+                    "en0": (1, 2),
+                    "en3": (10, 20),
+                    "utun0": (9, 9),
+                    "bridge0": (9, 9),
+                }
+                self.assertEqual(traffic(folder / "missing", **adapters), (11, 22))
+            with self.subTest("no network"):
+                self.assertIsNone(traffic(folder, lo=(500, 500)))
 
     def test_rates_stay_short(self):
         for value, text in (

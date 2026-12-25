@@ -6,6 +6,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.1.1 (2026-12-25)
+
+- **Installation on Debian and Ubuntu:** without the package `python3-venv` the start script left an incomplete `.venv`
+  behind and failed even after the package had been installed. Now it names the missing package every time and sets
+  everything up as soon as it is there.
+- **`DOWN` and `UP`** only count real network adapters. Those of containers, virtual machines and VPNs were added, so
+  internal traffic appeared and other traffic counted twice.
+- **No build warnings** during the installation with a recent `pip`; the files of the interface are declared as a package.
+
 ## 0.1.0 (2026-12-25)
 
 First public version.

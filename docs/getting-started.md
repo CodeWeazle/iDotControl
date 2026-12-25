@@ -20,6 +20,7 @@ From an empty computer to a picture on the display.
 | Computer | macOS or Linux with Bluetooth, within a few metres of the display |
 | Python | 3.11 or newer; `python3 --version` shows it |
 | Linux only | BlueZ, with the `bluetooth` service running |
+| Debian and Ubuntu only | The package for virtual environments: `sudo apt install python3-venv` |
 | Browser | A current one; the interface opens in it |
 
 Other sizes the displays can report (16×16, 32×8, 64×16, 64×64) are recognised, but **have never been tried**. The

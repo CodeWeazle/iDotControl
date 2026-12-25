@@ -32,7 +32,8 @@ Also included: scrolling text, countdown, stopwatch, scoreboard, colour effects,
 
 ## Quick start
 
-You need Python 3.11 or newer, and BlueZ on Linux. No display at hand? Add `--simulate` to try everything on a simulated one.
+You need Python 3.11 or newer, and BlueZ on Linux; Debian and Ubuntu also need the package `python3-venv`.
+No display at hand? Add `--simulate` to try everything on a simulated one.
 
 ```bash
 git clone https://github.com/CodeWeazle/iDotControl.git

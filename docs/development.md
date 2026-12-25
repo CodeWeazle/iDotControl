@@ -46,7 +46,7 @@ Changes in `idotcontrol/web/` need a reload of the page, changes in Python a new
 complete picture.
 
 GitHub runs all tests and the format check on Linux and macOS with every push to `main` and every pull request
-(`.github/workflows/tests.yml`).
+(`.github/workflows/tests.yml`): on Linux with the oldest supported Python and the newest one, on macOS with the newest.
 
 **There are no automatic tests of the interface in the repository.** Operate changed parts by hand with `--simulate`.
 

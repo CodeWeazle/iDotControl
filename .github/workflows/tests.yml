@@ -19,8 +19,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        system: [ubuntu-latest, macos-latest]
+        system: [ubuntu-latest]
         python: ["3.11", "3.15"] # The oldest supported version and the newest one.
+        include:
+          # Only once: computers with macOS are scarce on GitHub, and a job that finds none counts as failed.
+          - system: macos-latest
+            python: "3.15"
     steps:
       - uses: actions/checkout@v7
         with:

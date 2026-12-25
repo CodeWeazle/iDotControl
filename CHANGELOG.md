@@ -8,6 +8,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- **API reference** names the full address of every function, with an example that works as it is, and says what the numbers of
+  clocks, effects and modes mean. A test tries all examples.
 - **README** says at the start what iDotControl is an alternative to, and shows an example of a message from an AI assistant
   and a recording of a real display.
 

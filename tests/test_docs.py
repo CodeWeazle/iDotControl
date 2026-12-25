@@ -1,6 +1,11 @@
+import base64
+import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
+
+from aiohttp.test_utils import TestClient, TestServer
 
 from idotcontrol import __version__
 from idotcontrol.display import Display
@@ -65,7 +70,7 @@ class DocumentationTests(unittest.TestCase):
         controller = Controller(Display(SimulatedLink()))
         for name in (*controller.actions, "media", "saved"):
             with self.subTest(name):
-                self.assertIn(f"\n| `{name}` |", reference)
+                self.assertRegex(reference, rf"\n\| `POST /api/{name}[?`]")
         for route in create_app(controller).router.routes():
             path = route.resource.canonical
             if route.method == "GET" and path.startswith("/api/"):
@@ -83,3 +88,39 @@ class DocumentationTests(unittest.TestCase):
         for label in LABELS.values():
             with self.subTest(label):
                 self.assertIn(f"`{label}`", guide)
+
+
+class ApiExampleTests(unittest.IsolatedAsyncioTestCase):
+    async def test_every_example_in_the_api_reference_works(self):
+        reference = text_of(DOCS / "api-reference.md")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        controller = Controller(
+            Display(SimulatedLink(delay=0), settle=0), Path(folder.name) / "settings.json"
+        )
+        client = TestClient(TestServer(create_app(controller)))
+        await client.start_server()
+        self.addAsyncCleanup(client.close)
+
+        picture = (DOCS / "images" / "displays.png").read_bytes()
+        answer = await client.post("/api/saved?name=Example&kind=picture", data=picture)
+        # What the page leaves to the reader.
+        filled = {
+            '"id": "…"': f'"id": "{(await answer.json())["result"]}"',
+            "AA:BB:CC:DD:EE:FF": SimulatedLink.ADDRESS,
+            "…": base64.b64encode(bytes(32 * 32 * 3)).decode(),
+        }
+        tried = set()
+        for path, body in re.findall(r"^\| `POST (/api/\S+)` \| (.+?) \|", reference, flags=re.M):
+            with self.subTest(path):
+                await client.post("/api/connect", json={"address": SimulatedLink.ADDRESS})
+                if body.startswith("`"):
+                    text = body.strip("`")
+                    for gap, value in filled.items():
+                        text = text.replace(gap, value)
+                    answer = await client.post(path, json=json.loads(text))
+                else:
+                    answer = await client.post(path, data=picture)
+                self.assertEqual(answer.status, 200, await answer.text())
+            tried.add(re.match(r"/api/([a-z-]+)", path)[1])
+        self.assertEqual(tried, {*controller.actions, "media", "saved"})

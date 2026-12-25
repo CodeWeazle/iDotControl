@@ -4,8 +4,9 @@
 
 # iDotControl
 
-**Your iDotMatrix LED display, controlled from macOS and Linux.** Without a phone, an account or a cloud: a small program on
-your computer talks to the display over Bluetooth, and you operate it in the browser.
+**Control your iDotMatrix LED pixel display from a Mac or Linux PC.** iDotControl is a free, open-source alternative to the
+iDotMatrix phone app: a small program on your computer talks to the display over Bluetooth, and you operate it in the
+browser. No phone, no account, no cloud.
 
 [![Tests](https://github.com/CodeWeazle/iDotControl/actions/workflows/tests.yml/badge.svg)](https://github.com/CodeWeazle/iDotControl/actions/workflows/tests.yml)
 ![Licence: GPL v3 or later](https://img.shields.io/badge/licence-GPL--3.0--or--later-20814D)
@@ -22,8 +23,9 @@ your computer talks to the display over Bluetooth, and you operate it in the bro
 - 🎵 **Music you can see.** Scenes that follow the microphone; a new one takes a few lines of JavaScript.
 - 🖼️ **Pictures and GIFs.** Drop, paste, save. Colours and contrast are adjusted for LEDs.
 - ✏️ **Pixel art.** Draw live on the display, frame by frame if you like.
-- 🤖 **Messages from AI assistants.** Ask Claude Code to tell you on the display when the tests are done. Afterwards the
-  display continues with what it showed before.
+- 🤖 **Messages from AI assistants.** The built-in [MCP server](docs/mcp.md) lets Claude Code and others write on the
+  display: *"Show Done in green on the display when the tests have passed, or Failed in red."* Afterwards the display
+  continues with what it showed before.
 
 Also included: scrolling text, countdown, stopwatch, scoreboard, colour effects, night dimming, and a local
 [HTTP API](docs/api-reference.md) for your own scripts.
@@ -55,7 +57,7 @@ The first start sets everything up, then the browser opens. Close the phone app 
 | 32×32 pixels, firmware 4.15 | ✅ Developed and used with it |
 | 16×16, 32×8, 64×16, 64×64 | ❔ Recognised, but never tried. Reports are welcome |
 | macOS | ✅ Developed on an Intel Mac with macOS 12. Not tried on Apple processors |
-| Linux | 🟡 All automatic tests pass. Not tried with a real display yet |
+| Linux | 🟡 All automatic tests pass, and the search works with a real Bluetooth adapter. Not tried with a real display yet |
 | Windows | ❌ Not supported |
 
 Not included: the phone app's online gallery, alarms, password protection and firmware updates.

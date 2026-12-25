@@ -6,6 +6,10 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **README** says at the start what iDotControl is an alternative to, and shows an example of a message from an AI assistant.
+
 ## 0.1.1 (2026-12-25)
 
 - **Installation on Debian and Ubuntu:** without the package `python3-venv` the start script left an incomplete `.venv`

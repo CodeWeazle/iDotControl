@@ -1,0 +1,28 @@
+<div align="center">
+  <img src="docs/images/magiccode-logo.svg" alt="MagicCode" height="80" style="margin-bottom: 20px;">
+</div>
+
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org).
+
+## 0.1.0 (2026-12-25)
+
+First public version.
+
+- **Interface** in the browser with a large preview and full-screen mode. All choices are remembered and shared between
+  devices; clocks, patterns and system values continue after a restart.
+- **Text** that fills the screen or scrolls, in any installed font, and the built-in effects of the display.
+- **Messages** that are shown for a few seconds, after which the display continues with what it showed before. AI
+  assistants can send them through `/mcp`, protected by an access key and with a switch to turn this off.
+- **Pictures and GIFs** from a file, by drag and drop or from the clipboard, saved by name, and in the slideshow of the display.
+- **Drawing** live on the display, with frame-by-frame animations and PNG export.
+- **Clocks** of the display, with the date in the format of the system settings, and an editor for clocks and music
+  displays of your own.
+- **Music** scenes driven by the microphone of the computer or of the display. Own scenes are a few lines in
+  `idotcontrol/web/scenes.js`.
+- **System values** such as load, memory, disk, temperatures and fan, in alternating pages or as a bar chart.
+- **Countdown, stopwatch, scoreboard and colour effects.**
+- **Colours** adjusted to LEDs: contrast, colour strength and the shares of red, green and blue, with a test picture.
+- **Home network** access with `--lan`, for private addresses only.
+- **HTTP API** for scripts, a simulated display for working without hardware, and documentation in `docs/`.

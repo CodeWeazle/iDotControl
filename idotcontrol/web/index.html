@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iDotControl</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="/static/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/static/icon.png">
+<meta name="theme-color" content="#1a1d21">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <img src="/static/icon.svg" alt="" width="24" height="24">
+  <strong>iDotControl</strong>
+  <span id="status" role="status">Loading…</span>
+  <span class="grow"></span>
+  <label class="inline">Brightness <input id="brightness" type="range" min="5" max="100" value="60"></label>
+  <button data-send="power" data-body='{"on":true}'>Screen on</button>
+  <button data-send="power" data-body='{"on":false}'>Screen off</button>
+  <button id="hide" title="Shortcut: H">Hide panel</button>
+  <button id="fullscreen" title="Shortcut: F">Full screen</button>
+</header>
+<progress id="progress" max="1" value="0" aria-label="Upload progress"></progress>
+<main>
+  <section id="stage" aria-label="Display">
+    <canvas id="screen" width="32" height="32"></canvas>
+    <p id="caption"></p>
+  </section>
+  <aside id="panel">
+    <nav id="tabs" role="tablist"></nav>
+
+    <form data-tab="Device">
+      <h2>Display</h2>
+      <div class="row"><button type="button" id="scan">Search</button><button type="button" id="disconnect">Disconnect</button></div>
+      <div id="found"></div>
+      <h2>Brightness and colours</h2>
+      <label>Brightness <input type="range" id="day-brightness" min="5" max="100"></label>
+      <label>Contrast <input type="range" id="picture-contrast" min="0" max="100" value="60"></label>
+      <label>Colour strength <input type="range" id="picture-colour" min="0" max="100" value="20"></label>
+      <label>Red <input type="range" id="led-red" min="0" max="100" value="100"></label>
+      <label>Green <input type="range" id="led-green" min="0" max="100" value="100"></label>
+      <label>Blue <input type="range" id="led-blue" min="0" max="100" value="100"></label>
+      <div class="row"><button type="button" data-send="test-picture" data-body="{}">Show test picture</button><button type="button" id="led-default">Standard colours</button></div>
+      <p class="hint">Show the test picture and move the controls until the display looks like the large screen here. White too bluish? Less blue. The settings apply to everything on the display.</p>
+      <h2>Settings</h2>
+      <div class="row">
+        <button type="button" data-send="rotate" data-body='{"on":false}'>Upright</button>
+        <button type="button" data-send="rotate" data-body='{"on":true}'>Upside down</button>
+        <button type="button" data-send="time" data-body="{}">Set time</button>
+        <button type="button" data-send="freeze" data-body="{}">Freeze / resume</button>
+      </div>
+      <h2>Night dimming</h2>
+      <label class="check"><input type="checkbox" id="eco-on" checked> Dim the display at night</label>
+      <div class="pair"><label>From <input type="time" id="eco-start" value="22:00"></label><label>To <input type="time" id="eco-end" value="07:00"></label></div>
+      <label>Brightness at night (%) <input type="number" id="eco-level" min="0" max="100" value="10"></label>
+      <button type="button" id="eco-send">Save night dimming</button>
+      <h2>Restart</h2>
+      <button type="button" id="reset" class="danger">Restart display</button>
+    </form>
+
+    <form data-tab="Text" id="text-form">
+      <label>Text <textarea id="text" rows="3" maxlength="200">Hello</textarea></label>
+      <label>Style <select id="text-kind">
+        <option value="static">Fill the screen</option>
+        <option value="scroll">Scroll</option>
+        <option value="device">Built-in effects</option>
+      </select></label>
+      <label>Font <select id="font"></select></label>
+      <div class="pair"><label>Text colour <input type="color" id="text-colour" value="#ffb000"></label><label>Background <input type="color" id="text-background" value="#000000"></label></div>
+      <div data-kind="scroll">
+        <label>Height (pixels) <input type="number" id="text-height" min="5" max="32" value="32"></label>
+        <label>Speed (pixels per second) <input type="range" id="text-speed" min="5" max="100" value="35"></label>
+      </div>
+      <div data-kind="device">
+        <label>Effect <select id="text-effect"><option value="0">Replace</option><option value="1" selected>Scroll left</option><option value="2">Scroll right</option><option value="3">Scroll up</option><option value="4">Scroll down</option><option value="5">Blink</option><option value="6">Fade</option><option value="7">Tetris</option><option value="8">Fill</option></select></label>
+        <label>Colouring <select id="text-colour-mode"><option value="1">Text colour</option><option value="0">White</option><option value="2">Rainbow 1</option><option value="3">Rainbow 2</option><option value="4">Rainbow 3</option><option value="5">Rainbow 4</option></select></label>
+        <label>Speed <input type="range" id="device-speed" min="5" max="100" value="80"></label>
+        <label class="check"><input type="checkbox" id="text-large" checked> Large characters (full height)</label>
+      </div>
+      <button class="primary">Show text</button>
+      <h2>Messages</h2>
+      <p class="hint">A message is shown for a few seconds, then the display continues with what it showed before.</p>
+      <label>Colour of messages <input type="color" id="message-colour" value="#ffb000"></label>
+      <button type="button" id="text-message">Show the text above as a message</button>
+      <label class="check"><input type="checkbox" id="mcp-on" checked> AI assistants with the access key may send messages</label>
+    </form>
+
+    <form data-tab="Picture" id="media-form">
+      <label id="drop">Picture or GIF: choose a file, drop it anywhere or paste it <input type="file" id="file" accept="image/*"></label>
+      <button type="button" id="paste" title="Shortcut: Ctrl/Cmd+V">Paste from clipboard</button>
+      <label>Fit <select id="fit"><option value="cover">Fill the screen (crops the edges)</option><option value="contain">Show everything (adds black bars)</option><option value="stretch">Stretch</option></select></label>
+      <label class="check"><input type="checkbox" id="pixel-art"> Pixel art (keep hard edges)</label>
+      <button type="button" id="picture-adjust">Adjust brightness and colours</button>
+      <button class="primary">Show</button>
+      <h2>Saved pictures</h2>
+      <div class="row hint thumbs" id="saved-pictures"></div>
+      <label>Name <input type="text" id="picture-name" maxlength="40" placeholder="Chosen automatically if empty"></label>
+      <div class="row"><button type="button" id="picture-save">Save picture</button><button type="button" id="picture-delete" class="danger">Delete selected</button></div>
+      <h2>Slideshow on the display</h2>
+      <p class="hint">The display stores up to 12 items and cycles through them without this computer.</p>
+      <div class="pair"><label>Slot <input type="number" id="slot" min="1" max="12" value="1"></label><label>Show for (seconds) <input type="number" id="seconds" min="1" max="3600" value="10"></label></div>
+      <div class="row"><button type="button" id="store">Store in slot</button><button type="button" id="clear-slot">Delete slot</button><button type="button" id="clear-slots" class="danger">Delete all slots</button></div>
+    </form>
+
+    <form data-tab="Draw">
+      <div class="row" id="tools">
+        <button type="button" data-tool="pen" aria-pressed="true">Pen</button><button type="button" data-tool="eraser">Eraser</button><button type="button" data-tool="fill">Fill</button><button type="button" data-tool="pick">Pick colour</button>
+      </div>
+      <div class="pair"><label>Colour <input type="color" id="pen-colour" value="#ff3b30"></label><label>Pen size <input type="number" id="pen-size" min="1" max="8" value="1"></label></div>
+      <div id="palette" class="row"></div>
+      <label class="check"><input type="checkbox" id="live" checked> Show on the display while drawing</label>
+      <div class="row"><button type="button" id="undo">Undo</button><button type="button" id="clear">Clear</button><button type="button" id="save-png">Save as PNG</button><button type="button" id="send-drawing" class="primary">Show drawing</button></div>
+      <h2>Animation</h2>
+      <div id="frames" class="row"></div>
+      <div class="row"><button type="button" id="add-frame">Add copy</button><button type="button" id="delete-frame">Delete frame</button></div>
+      <label>Time per frame (ms) <input type="number" id="duration" min="20" max="10000" step="10" value="200"></label>
+      <button type="button" id="play" class="primary">Play on display</button>
+      <h2>Saved drawings and animations</h2>
+      <div class="row hint thumbs" id="saved-drawings"></div>
+      <label>Name <input type="text" id="drawing-name" maxlength="40" placeholder="Chosen automatically if empty"></label>
+      <div class="row"><button type="button" id="drawing-save">Save drawing</button><button type="button" id="drawing-delete" class="danger">Delete selected</button></div>
+    </form>
+
+    <form data-tab="Clock" id="clock-form">
+      <label>Style <select id="clock-style"><option value="0">Rainbow outline</option><option value="1">Christmas tree</option><option value="2">Checkers</option><option value="3">Solid colour</option><option value="4">Hourglass</option><option value="5">Alarm clock</option><option value="6">Outlines</option><option value="7">Rainbow corners</option></select></label>
+      <label>Colour <input type="color" id="clock-colour"></label>
+      <button type="button" id="clock-standard">Standard colour of this style</button>
+      <label class="check"><input type="checkbox" id="clock-date" checked> Show date for 5 seconds every half minute</label>
+      <label class="check"><input type="checkbox" id="clock-24" checked> 24-hour clock</label>
+      <button class="primary">Show clock</button>
+      <h2>Own patterns</h2>
+      <div class="row hint" id="pattern-clocks"></div>
+    </form>
+
+    <form data-tab="Timer">
+      <h2>Countdown</h2>
+      <div class="pair"><label>Minutes <input type="number" id="minutes" min="0" max="59" value="5"></label><label>Seconds <input type="number" id="secs" min="0" max="59" value="0"></label></div>
+      <div class="row"><button type="button" id="countdown-start" class="primary">Start</button><button type="button" data-send="countdown" data-body='{"mode":2}'>Pause</button><button type="button" data-send="countdown" data-body='{"mode":3}'>Resume</button><button type="button" data-send="countdown" data-body='{"mode":0}'>Stop</button></div>
+      <h2>Stopwatch</h2>
+      <div class="row"><button type="button" data-send="stopwatch" data-body='{"mode":1}' class="primary">Start</button><button type="button" data-send="stopwatch" data-body='{"mode":2}'>Pause</button><button type="button" data-send="stopwatch" data-body='{"mode":3}'>Resume</button><button type="button" data-send="stopwatch" data-body='{"mode":0}'>Reset</button></div>
+      <h2>Scoreboard</h2>
+      <div class="pair"><label>Left <input type="number" id="left" min="0" max="999" value="0"></label><label>Right <input type="number" id="right" min="0" max="999" value="0"></label></div>
+      <div class="row"><button type="button" data-score="left" data-step="1">Left +1</button><button type="button" data-score="left" data-step="-1">Left −1</button><button type="button" data-score="right" data-step="1">Right +1</button><button type="button" data-score="right" data-step="-1">Right −1</button><button type="button" id="score-reset">0 : 0</button></div>
+    </form>
+
+    <form data-tab="Effects">
+      <h2>Solid colour</h2>
+      <label>Colour <input type="color" id="solid" value="#0060ff"></label>
+      <h2>Colour effect</h2>
+      <label>Effect <select id="effect"><option value="0">Horizontal gradient</option><option value="1">Coloured sparkles on black</option><option value="2">White sparkles on changing colour</option><option value="3">Vertical stripes</option><option value="4">Diagonal stripes, right</option><option value="5">Diagonal stripes on black, left</option><option value="6">Coloured sparkles</option></select></label>
+      <div class="row" id="effect-colours"></div>
+      <div class="row"><button type="button" id="more">More colours</button><button type="button" id="fewer">Fewer colours</button><button type="button" id="effect-send" class="primary">Show effect</button></div>
+    </form>
+
+    <form data-tab="Music">
+      <label>Sensitivity <input type="range" id="sensitivity" min="0" max="100" value="50"></label>
+      <h2>Own scenes</h2>
+      <p class="hint">Drawn by this computer, which listens through its microphone.</p>
+      <div class="row" id="own-scenes"></div>
+      <h2>Own patterns</h2>
+      <div class="row hint" id="pattern-scenes"></div>
+      <h2>Scenes from the phone app</h2>
+      <p class="hint">Drawn by the display, this computer listens.</p>
+      <div class="row" id="level-scenes"></div>
+      <div class="row" id="band-scenes"></div>
+      <label>Microphone <select id="microphone"><option value="">Standard</option></select></label>
+      <button type="button" id="music-stop" disabled>Stop listening</button>
+      <h2>Microphone in the display</h2>
+      <p class="hint">Works without this computer.</p>
+      <div class="row" id="music-scenes"></div>
+    </form>
+
+    <form data-tab="Patterns">
+      <h2>Saved patterns</h2>
+      <div class="row hint" id="pattern-list"></div>
+      <h2>Start with</h2>
+      <div class="row" id="templates"><button type="button" id="pattern-new">Empty</button></div>
+      <h2>Elements</h2>
+      <div class="row" id="pattern-elements"></div>
+      <div class="pair" id="element-fields"></div>
+      <div class="row" id="element-actions" hidden><button type="button" id="element-front">Bring to front</button><button type="button" id="element-delete" class="danger">Remove element</button></div>
+      <div class="add"><select id="element-type" aria-label="New element"></select><button type="button" id="element-add">Add</button></div>
+      <label class="check"><input type="checkbox" id="pattern-24"> 24-hour clock</label>
+      <h2>Background</h2>
+      <div class="row"><button type="button" id="background-use">Use current drawing</button><button type="button" id="background-edit">Edit in Draw tab</button><button type="button" id="background-clear">Remove</button></div>
+      <h2>Save</h2>
+      <label>Name <input type="text" id="pattern-name" maxlength="30"></label>
+      <div class="row"><button type="button" id="pattern-show" class="primary">Save and show</button><button type="button" id="pattern-save">Save</button><button type="button" id="pattern-delete" class="danger">Delete</button></div>
+    </form>
+
+    <form data-tab="System">
+      <p class="hint">Values of the computer that runs iDotControl. Those it does not provide are left out. <b>Only</b> shows a single value as a bar chart of the last minute. Drag ⠿ to change the order; the number is the page a value appears on. <b>Show on the display</b> uses the new order.</p>
+      <input type="hidden" id="system-order">
+      <div id="system-values">
+        <label class="check"><input type="checkbox" id="system-cpu" checked> Processor load <output></output></label>
+        <label class="check"><input type="checkbox" id="system-memory" checked> Memory used <output></output></label>
+        <label class="check"><input type="checkbox" id="system-disk" checked> Disk used <output></output></label>
+        <label class="check"><input type="checkbox" id="system-temperature" checked> Processor temperature <output></output></label>
+        <label class="check"><input type="checkbox" id="system-sink" checked> Heat sink temperature <output></output></label>
+        <label class="check"><input type="checkbox" id="system-fan" checked> Fan (turns per minute) <output></output></label>
+        <label class="check"><input type="checkbox" id="system-load" checked> Load average <output></output></label>
+        <label class="check"><input type="checkbox" id="system-battery" checked> Battery <output></output></label>
+        <label class="check"><input type="checkbox" id="system-swap"> Swap used <output></output></label>
+        <label class="check"><input type="checkbox" id="system-download"> Network, receiving per second <output></output></label>
+        <label class="check"><input type="checkbox" id="system-upload"> Network, sending per second <output></output></label>
+        <label class="check"><input type="checkbox" id="system-uptime"> Running since <output></output></label>
+      </div>
+      <label>Values per page <select id="system-per-page"><option value="4">Four, small</option><option value="2">Two, large</option><option value="1">One, as a bar chart</option></select></label>
+      <label>Next page after (seconds) <input type="number" id="system-seconds" min="2" max="600" value="5"></label>
+      <p class="hint" id="system-pages"></p>
+      <button type="button" id="system-colours-open">Colours…</button>
+      <button type="button" id="system-show" class="primary">Show on the display</button>
+      <dialog id="system-colours" aria-labelledby="system-colours-title">
+        <h2 id="system-colours-title">Colours of the system values</h2>
+        <label>Names <input type="color" id="system-colour-label" value="#96aac8"></label>
+        <label>Normal values <input type="color" id="system-colour-good" value="#00c850"></label>
+        <label>High values <input type="color" id="system-colour-warning" value="#ffa000"></label>
+        <label>Critical values <input type="color" id="system-colour-critical" value="#ff2814"></label>
+        <label>Values without a maximum <input type="color" id="system-colour-plain" value="#ffffff"></label>
+        <p class="hint">Changes appear within about two seconds while the values are being shown.</p>
+        <div class="row"><button type="button" id="system-colours-standard">Standard colours</button><button type="button" id="system-colours-close" class="primary">Done</button></div>
+      </dialog>
+    </form>
+    <p id="message" role="alert"></p>
+  </aside>
+</main>
+<script src="/static/app.js"></script>
+<script src="/static/scenes.js"></script>
+<script src="/static/music.js"></script>
+<script src="/static/patterns.js"></script>
+<script src="/static/gallery.js"></script>
+<script src="/static/system.js"></script>
+</body>
+</html>

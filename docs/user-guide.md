@@ -118,8 +118,26 @@ current picture there with its display time.
 
 ![Draw tab](images/draw.png)
 
-Draw on the large screen with the mouse, a pen or a finger. **Pick colour** takes a colour from the drawing, **Fill** colours
-a connected area. With **Show on the display while drawing** every stroke appears at once.
+Draw on the large screen with the mouse, a pen or a finger. With **Show on the display while drawing** every stroke appears
+at once. The tools are in the bar on the left; **Hide panel** leaves it in place and makes room for the drawing.
+
+| Tool | Key | What it does |
+|---|---|---|
+| Pen, eraser | `P`, `E` | Draw and delete in the chosen **Pen size** |
+| Fill | `B` | Colours a connected area |
+| Pick a colour | `I` | Takes a colour from the drawing |
+| Line, rectangle, ellipse | `L`, `R`, `O` | Drag from one end or corner to the other. **Filled** fills rectangles and ellipses, otherwise the outline is as wide as the pen |
+| Mark an area | `S` | Drag a frame, then drag the area to move it |
+
+With `Shift` held down, rectangles become squares, ellipses become circles, and lines become level, upright or diagonal.
+`Esc` cancels a shape while it is being drawn.
+
+**Marked areas** can be cut, copied, pasted, turned and mirrored with the buttons below the colours. The arrow keys move them by
+one pixel, `Delete` empties them, `Ctrl/Cmd+A` marks everything. A copied area can be pasted into other frames and appears at
+the same place there, which helps with animations. Without a marked area, copying, turning and mirroring apply to the whole
+picture. Black counts as switched off: black parts of an area do not cover what is below.
+
+**Undo** (`Ctrl/Cmd+Z`) and **redo** go back and forth by up to 100 steps, until another frame is chosen.
 
 **Animation:** **Add copy** duplicates the current frame, to be changed a little each time. **Play on display** plays all
 frames with the time given per frame, from 20 to 10,000 milliseconds.

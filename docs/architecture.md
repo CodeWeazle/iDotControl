@@ -17,8 +17,8 @@ Which part is responsible for what, how a picture reaches the display, and why i
 ```
    Browser                    this computer, or any device with --lan
   ┌──────────────────────────────────────────────────────────┐
-  │ app.js · music.js · scenes.js · patterns.js              │
-  │ gallery.js · system.js            plain JavaScript       │
+  │ app.js · draw.js · music.js · scenes.js                  │
+  │ patterns.js · gallery.js · system.js   plain JavaScript  │
   └───────────────────────────┬──────────────────────────────┘
                               │ HTTP, JSON
    iDotControl (Python)       │

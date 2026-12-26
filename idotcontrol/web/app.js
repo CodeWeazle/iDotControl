@@ -95,12 +95,7 @@ function toBase64(bytes) {
 }
 
 // Tabs that show something of their own on the large screen instead of what is on the display.
-const canvasSources = {
-  Draw: {
-    pixels: () => frames[current],
-    caption: () => `Drawing: frame ${current + 1} of ${frames.length}`,
-  },
-};
+const canvasSources = {};
 
 function render() {
   const [columns, rows] = state.size;
@@ -143,6 +138,8 @@ function showTab(name) {
   tab = name;
   for (const form of document.querySelectorAll("form")) form.classList.toggle("active", form.dataset.tab === name);
   for (const button of $("tabs").children) button.setAttribute("aria-selected", button.textContent === name);
+  $("drawing-tools").hidden = name !== "Draw";
+  canvas.classList.remove("movable");
   render();
 }
 
@@ -173,10 +170,6 @@ $("fullscreen").onclick = toggleFullscreen;
 $("hide").onclick = togglePanel;
 document.addEventListener("keydown", (event) => {
   if (event.target.matches("input, textarea, select")) return;
-  if ((event.metaKey || event.ctrlKey) && event.key === "z" && tab === "Draw") {
-    event.preventDefault();
-    undo();
-  }
   if (event.metaKey || event.ctrlKey || event.altKey) return;
   if (event.key === "f") toggleFullscreen();
   if (event.key === "h") togglePanel();
@@ -293,199 +286,6 @@ $("paste").onclick = () => busy($("paste"), async () => {
   }
   $("message").textContent = NO_PICTURE;
 });
-
-// --- Drawing --------------------------------------------------------------------------------------
-
-let frames = [];
-let current = 0;
-let history = [];
-let tool = "pen";
-let last = null;
-let sending = false;
-let pending = false;
-
-function resetFrames() {
-  frames = [new Uint8Array(state.size[0] * state.size[1] * 3)];
-  current = 0;
-  history = [];
-  showFrames();
-}
-
-function showFrames() {
-  const [width, height] = state.size;
-  $("frames").replaceChildren(...frames.map((pixels, index) => {
-    const thumb = Object.assign(document.createElement("canvas"), { width, height, title: `Frame ${index + 1}` });
-    thumb.classList.toggle("active", index === current);
-    thumb.getContext("2d").putImageData(toImage(pixels), 0, 0);
-    thumb.onclick = () => selectFrame(index);
-    return thumb;
-  }));
-  render();
-}
-
-function toImage(pixels) {
-  const image = new ImageData(...state.size);
-  for (let i = 0; i < pixels.length / 3; i++) {
-    image.data.set([pixels[i * 3], pixels[i * 3 + 1], pixels[i * 3 + 2], 255], i * 4);
-  }
-  return image;
-}
-
-function selectFrame(index) {
-  current = index;
-  history = [];
-  showFrames();
-  pushLive();
-}
-
-// One request at a time: while it runs, only the newest state is remembered.
-async function pushLive() {
-  if (!checked("live") || !state.connected) return;
-  if (sending) {
-    pending = true;
-    return;
-  }
-  sending = true;
-  let ok = true;
-  do {
-    pending = false;
-    ({ ok } = await send("draw", { pixels: toBase64(frames[current]) }));
-  } while (pending && ok);
-  sending = pending = false;
-}
-
-const colourBytes = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
-
-function setPixel(x, y, colour) {
-  const [width, height] = state.size;
-  if (x >= 0 && y >= 0 && x < width && y < height) frames[current].set(colour, (y * width + x) * 3);
-}
-
-function stamp(x, y) {
-  const colour = tool === "eraser" ? [0, 0, 0] : colourBytes(value("pen-colour"));
-  const size = Math.min(8, Math.max(1, number("pen-size")));
-  const start = Math.floor((size - 1) / 2);
-  for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) setPixel(x - start + dx, y - start + dy, colour);
-}
-
-function line(from, to) {
-  const steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y), 1);
-  for (let i = 0; i <= steps; i++) {
-    stamp(Math.round(from.x + ((to.x - from.x) * i) / steps), Math.round(from.y + ((to.y - from.y) * i) / steps));
-  }
-}
-
-function flood(x, y) {
-  const [width, height] = state.size;
-  const pixels = frames[current];
-  const read = (px, py) => pixels.slice((py * width + px) * 3, (py * width + px) * 3 + 3).join();
-  const target = read(x, y);
-  const colour = colourBytes(value("pen-colour"));
-  if (target === colour.join()) return;
-  const open = [[x, y]];
-  while (open.length) {
-    const [px, py] = open.pop();
-    if (px < 0 || py < 0 || px >= width || py >= height || read(px, py) !== target) continue;
-    setPixel(px, py, colour);
-    open.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]);
-  }
-}
-
-function position(event) {
-  const box = canvas.getBoundingClientRect();
-  return {
-    x: Math.floor(((event.clientX - box.left) / box.width) * state.size[0]),
-    y: Math.floor(((event.clientY - box.top) / box.height) * state.size[1]),
-  };
-}
-
-function remember() {
-  history.push(frames[current].slice());
-  if (history.length > 100) history.shift();
-}
-
-function selectTool(name) {
-  tool = name;
-  for (const button of $("tools").children) button.setAttribute("aria-pressed", button.dataset.tool === name);
-}
-
-canvas.addEventListener("pointerdown", (event) => {
-  if (tab !== "Draw" || event.button !== 0) return;
-  const at = position(event);
-  if (tool === "pick") {
-    const start = (at.y * state.size[0] + at.x) * 3;
-    const colour = [...frames[current].slice(start, start + 3)];
-    $("pen-colour").value = `#${colour.map((part) => part.toString(16).padStart(2, "0")).join("")}`;
-    selectTool("pen");
-    return;
-  }
-  remember();
-  if (tool === "fill") {
-    flood(at.x, at.y);
-    showFrames();
-  } else {
-    canvas.setPointerCapture(event.pointerId);
-    last = at;
-    stamp(at.x, at.y);
-    render();
-  }
-  pushLive();
-});
-canvas.addEventListener("pointermove", (event) => {
-  if (!last) return;
-  const at = position(event);
-  if (at.x === last.x && at.y === last.y) return;
-  line(last, at);
-  last = at;
-  render();
-  pushLive();
-});
-for (const name of ["pointerup", "pointercancel"]) {
-  canvas.addEventListener(name, () => {
-    if (last) showFrames();
-    last = null;
-  });
-}
-
-function undo() {
-  if (!history.length) return;
-  frames[current] = history.pop();
-  showFrames();
-  pushLive();
-}
-
-for (const button of $("tools").children) button.onclick = () => selectTool(button.dataset.tool);
-for (const colour of ["#ffffff", "#ff3b30", "#ff9500", "#ffe000", "#34c759", "#00d0ff", "#0060ff", "#af52de", "#ff5fa2"]) {
-  const button = Object.assign(document.createElement("button"), { type: "button", title: colour });
-  button.style.background = colour;
-  button.onclick = () => { $("pen-colour").value = colour; };
-  $("palette").append(button);
-}
-$("undo").onclick = undo;
-$("clear").onclick = () => {
-  remember();
-  frames[current].fill(0);
-  showFrames();
-  pushLive();
-};
-$("save-png").onclick = () => {
-  const [width, height] = state.size;
-  const picture = Object.assign(document.createElement("canvas"), { width, height });
-  picture.getContext("2d").putImageData(toImage(frames[current]), 0, 0);
-  Object.assign(document.createElement("a"), { href: picture.toDataURL(), download: "drawing.png" }).click();
-};
-$("send-drawing").onclick = () => busy($("send-drawing"), () => send("draw", { pixels: toBase64(frames[current]) }));
-$("add-frame").onclick = () => {
-  frames.splice(current + 1, 0, frames[current].slice());
-  selectFrame(current + 1);
-};
-$("delete-frame").onclick = () => {
-  if (frames.length === 1) return;
-  frames.splice(current, 1);
-  selectFrame(Math.min(current, frames.length - 1));
-};
-$("play").onclick = () =>
-  busy($("play"), () => send("animation", { frames: frames.map(toBase64), duration: number("duration") }));
 
 // --- Clock, timer, effects ------------------------------------------------------------------------
 

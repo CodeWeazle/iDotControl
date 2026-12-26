@@ -24,6 +24,14 @@
 </header>
 <progress id="progress" max="1" value="0" aria-label="Upload progress"></progress>
 <main>
+  <div id="drawing-tools" role="toolbar" aria-label="Drawing tools" hidden>
+    <div class="icons" id="tools"></div>
+    <label class="check"><input type="checkbox" id="shape-filled"> Filled</label>
+    <label>Pen size <input type="number" id="pen-size" min="1" max="8" value="1"></label>
+    <label>Colour <input type="color" id="pen-colour" value="#ff3b30"></label>
+    <div id="palette"></div>
+    <div class="icons" id="edits"></div>
+  </div>
   <section id="stage" aria-label="Display">
     <canvas id="screen" width="32" height="32"></canvas>
     <p id="caption"></p>
@@ -105,13 +113,8 @@
     </form>
 
     <form data-tab="Draw">
-      <div class="row" id="tools">
-        <button type="button" data-tool="pen" aria-pressed="true">Pen</button><button type="button" data-tool="eraser">Eraser</button><button type="button" data-tool="fill">Fill</button><button type="button" data-tool="pick">Pick colour</button>
-      </div>
-      <div class="pair"><label>Colour <input type="color" id="pen-colour" value="#ff3b30"></label><label>Pen size <input type="number" id="pen-size" min="1" max="8" value="1"></label></div>
-      <div id="palette" class="row"></div>
       <label class="check"><input type="checkbox" id="live" checked> Show on the display while drawing</label>
-      <div class="row"><button type="button" id="undo">Undo</button><button type="button" id="clear">Clear</button><button type="button" id="save-png">Save as PNG</button><button type="button" id="send-drawing" class="primary">Show drawing</button></div>
+      <div class="row"><button type="button" id="clear">Clear</button><button type="button" id="save-png">Save as PNG</button><button type="button" id="send-drawing" class="primary">Show drawing</button></div>
       <h2>Animation</h2>
       <div id="frames" class="row"></div>
       <div class="row"><button type="button" id="add-frame">Add copy</button><button type="button" id="delete-frame">Delete frame</button></div>
@@ -227,6 +230,7 @@
   </aside>
 </main>
 <script src="/static/app.js"></script>
+<script src="/static/draw.js"></script>
 <script src="/static/scenes.js"></script>
 <script src="/static/music.js"></script>
 <script src="/static/patterns.js"></script>

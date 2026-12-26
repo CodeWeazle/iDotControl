@@ -236,11 +236,8 @@ $("background-use").onclick = () => {
 };
 $("background-edit").onclick = () => {
   // As a frame of its own, so that the current drawing is not lost.
-  frames.push(draft.background ? toBytes(draft.background) : new Uint8Array(state.size[0] * state.size[1] * 3));
-  current = frames.length - 1;
-  history = [];
+  setFrames([...frames, draft.background ? toBytes(draft.background) : emptyFrame()], frames.length);
   $("live").checked = false;
-  showFrames();
   showTab("Draw");
 };
 $("background-clear").onclick = () => {

@@ -37,12 +37,9 @@ const SHELVES = {
       if ([drawing.width, drawing.height].join() !== state.size.join()) {
         throw new Error("This drawing was made for a display of another size");
       }
-      frames = drawing.frames.map(toBytes);
-      current = 0;
-      history = [];
+      setFrames(drawing.frames.map(toBytes));
       $("duration").value = drawing.duration;
       savedDrawing = drawingText();
-      showFrames();
       if (!state.connected) return;
       if (frames.length > 1) await send("animation", { frames: drawing.frames, duration: drawing.duration });
       else await send("draw", { pixels: drawing.frames[0] });

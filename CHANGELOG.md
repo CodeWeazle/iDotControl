@@ -8,6 +8,10 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- **Drawing:** lines, rectangles and ellipses, filled or as an outline; areas can be marked, moved, cut, copied, pasted, turned
+  and mirrored, also from one frame to another; redo, and keys for all tools. The tools have moved to a bar on the left, so that
+  the panel on the right does not overflow.
+- **Tabs** have a band of their own, and lines separate the sections below, so that a tab is not mistaken for a button.
 - **API reference** names the full address of every function, with an example that works as it is, and says what the numbers of
   clocks, effects and modes mean. A test tries all examples.
 - **README** says at the start what iDotControl is an alternative to, and shows an example of a message from an AI assistant

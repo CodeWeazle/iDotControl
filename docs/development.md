@@ -40,6 +40,7 @@ Changes in `idotcontrol/web/` need a reload of the page, changes in Python a new
 | `tests/test_system.py` | Settings file, date format |
 | `tests/test_server.py` | The API, together with the simulated display |
 | `tests/test_main.py` | Starting twice |
+| `tests/test_web.py` | The scripts of the interface fit together and to the page |
 | `tests/test_docs.py` | This documentation: header, navigation, links, completeness |
 
 `SimulatedLink` in `link.py` answers like a display and records what it receives. `written` holds every packet, `uploads` every
@@ -48,7 +49,7 @@ complete picture.
 GitHub runs all tests and the format check on Linux and macOS with every push to `main` and every pull request
 (`.github/workflows/tests.yml`): on Linux with the oldest supported Python and the newest one, on macOS with the newest.
 
-**There are no automatic tests of the interface in the repository.** Operate changed parts by hand with `--simulate`.
+**The interface itself is not operated by any test in the repository.** Operate changed parts by hand with `--simulate`.
 
 **The simulated display is no proof.** It accepts what the real one may ignore: the real display confirms music scenes that do
 not exist. What was only simulated has to be described as such.
